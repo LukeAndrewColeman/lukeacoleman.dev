@@ -79,20 +79,93 @@ const isPrivacy = relativePath.startsWith('/privacy');
 			</a>
 		</nav>
 
-		<a
-			href={contactHref}
-			class="inline-flex items-center gap-2.5 rounded-full border border-transparent bg-lemon py-1 pr-1 pl-3.5 font-display text-sm font-semibold"
-			aria-label="Get in touch"
-		>
-			<span class="hidden md:inline">Contact</span>
-			<span class="grid size-8.5 place-items-center rounded-full bg-ink text-white" aria-hidden="true">
-				<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-					<path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+		<div class="flex items-center gap-2">
+			<a
+				href={contactHref}
+				class="inline-flex items-center gap-2.5 rounded-full border border-transparent bg-lemon py-1 pr-1 pl-3.5 font-display text-sm font-semibold"
+				aria-label="Get in touch"
+			>
+				<span class="hidden md:inline">Contact</span>
+				<span class="grid size-8.5 place-items-center rounded-full bg-ink text-white" aria-hidden="true">
+					<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+						<path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+				</span>
+			</a>
+
+			<!-- Mobile only: opens the drawer. aria-expanded is kept in sync by the script. -->
+			<button
+				type="button"
+				class="grid size-10.5 place-items-center rounded-full border border-ink/8 md:hidden"
+				aria-controls="mobile-nav"
+				aria-expanded="false"
+				aria-label="Open menu"
+				data-mobile-toggle
+			>
+				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+					<path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
 				</svg>
-			</span>
-		</a>
+			</button>
+		</div>
 	</div>
 </header>
+
+<!--
+	Mobile drawer. It sits outside <header> on purpose: the header's backdrop-blur
+	makes it the containing block for position:fixed children, which would trap
+	the drawer inside the header bar instead of covering the viewport.
+	The wrapper's data-open attribute drives every open/closed style below.
+-->
+<div id="mobile-nav" class="group md:hidden" data-mobile-nav inert>
+	<div
+		class="pointer-events-none fixed inset-0 z-60 bg-ink/40 opacity-0 transition-opacity duration-300 group-data-open:pointer-events-auto group-data-open:opacity-100 motion-reduce:transition-none"
+		data-mobile-backdrop
+		aria-hidden="true"
+	></div>
+
+	<nav
+		class="invisible fixed inset-y-0 right-0 z-70 flex w-[min(22rem,85vw)] translate-x-full flex-col overflow-y-auto bg-white shadow-(--shadow-soft) transition-[translate,visibility] duration-300 ease-out group-data-open:visible group-data-open:translate-x-0 motion-reduce:transition-none"
+		aria-label="Primary mobile"
+	>
+		<div class="flex min-h-18 shrink-0 items-center justify-between border-b border-ink/4 px-4">
+			<span class="font-display text-[1.05rem] font-bold tracking-tight">Menu</span>
+			<button type="button" class="grid size-10.5 place-items-center rounded-full border border-ink/8" aria-label="Close menu" data-mobile-close>
+				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+				</svg>
+			</button>
+		</div>
+
+		<ul class="m-0 grid list-none gap-1 p-4 font-display text-lg font-semibold">
+			<li><a href={homeHref} aria-current={isHome ? 'page' : undefined} class="block rounded-2xl px-3 py-2.5 hover:bg-mint aria-[current=page]:bg-mint">Home</a></li>
+			<li><a href={servicesHref} class="block rounded-2xl px-3 py-2.5 hover:bg-mint">Services</a></li>
+			<li>
+				<p class="m-0 px-3 pt-3 pb-1 font-sans text-xs font-semibold tracking-wide text-muted uppercase">Apps</p>
+				<ul class="m-0 grid list-none gap-1 p-0">
+					{
+						apps.map((app) => (
+							<li>
+								<a
+									href={app.href}
+									aria-current={app.isCurrent ? 'page' : undefined}
+									class="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-mint aria-[current=page]:bg-mint"
+								>
+									<Image src={app.icon} alt="" width={36} height={36} densities={[1, 2]} class="size-9 rounded-[22%]" />
+									<span class="text-base">{app.name}</span>
+									{!app.appStoreUrl && (
+										<span class="rounded-full bg-lemon px-2 py-0.5 font-sans text-[0.7rem] font-semibold tracking-wide uppercase">Soon</span>
+									)}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</li>
+			<li><a href={privacyHref} aria-current={isPrivacy ? 'page' : undefined} class="block rounded-2xl px-3 py-2.5 hover:bg-mint aria-[current=page]:bg-mint">Privacy</a></li>
+			<li><a href={contactHref} class="block rounded-2xl px-3 py-2.5 hover:bg-mint">Contact</a></li>
+		</ul>
+	</nav>
+</div>
 
 <script>
 	// <details> already opens and closes on click, Enter and Space.
@@ -118,6 +191,46 @@ const isPrivacy = relativePath.startsWith('/privacy');
 		// Tabbing past the last item closes it too.
 		menu.addEventListener('focusout', (event) => {
 			if (!menu.contains(event.relatedTarget as Node | null)) close();
+		});
+	}
+
+	// Mobile drawer: slides in from the right over the page.
+	const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+	const mobileNav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+	const closeButton = mobileNav?.querySelector<HTMLButtonElement>('[data-mobile-close]');
+	const backdrop = mobileNav?.querySelector<HTMLElement>('[data-mobile-backdrop]');
+
+	if (toggle && mobileNav && closeButton && backdrop) {
+		const isOpen = () => mobileNav.hasAttribute('data-open');
+
+		const setOpen = (open: boolean, { returnFocus = true } = {}) => {
+			toggle.setAttribute('aria-expanded', String(open));
+			mobileNav.toggleAttribute('data-open', open);
+			// inert keeps the hidden drawer out of the tab order and away from screen readers.
+			mobileNav.inert = !open;
+			// Stop the page behind from scrolling while the drawer covers it.
+			document.documentElement.classList.toggle('overflow-hidden', open);
+
+			if (open) closeButton.focus();
+			else if (returnFocus) toggle.focus();
+		};
+
+		toggle.addEventListener('click', () => setOpen(true));
+		closeButton.addEventListener('click', () => setOpen(false));
+		backdrop.addEventListener('click', () => setOpen(false));
+
+		// Links like "#services" stay on the same page, so close the drawer when any link is tapped.
+		mobileNav.addEventListener('click', (event) => {
+			if ((event.target as Element).closest('a')) setOpen(false, { returnFocus: false });
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && isOpen()) setOpen(false);
+		});
+
+		// If the window is widened past the md breakpoint, reset so it isn't stuck open later.
+		matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+			if (event.matches && isOpen()) setOpen(false, { returnFocus: false });
 		});
 	}
 </script>
