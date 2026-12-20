@@ -14,6 +14,9 @@
 	/* SQL Lab app palette (matches sql-lab/src/theme) */
 	--color-lab-purple: #5c2d91;
 	--color-lab-yellow: #f5c518;
+	/* Pale tints of the two above, for cards and panels (like pea-sprout for SnapPea) */
+	--color-lab-lilac: #efe9f7;
+	--color-lab-cream: #fdf4d3;
 
 	/* Blurloom app palette (matches Blurloom/docs/design.md) */
 	--color-loom-butter: #f6c744;
@@ -21,12 +24,17 @@
 	--color-loom-pink: #e8588a;
 	--color-loom-peach: #ff8a65;
 	--color-loom-paper: #fbf9f4;
+	/* Pale tints of violet and peach, for cards and panels */
+	--color-loom-lilac: #eeecfe;
+	--color-loom-blush: #ffede6;
 	--font-display: "Poppins", system-ui, sans-serif;
 	--font-body: "Poppins", system-ui, sans-serif;
 	--shadow-soft: 0 12px 40px rgb(10 10 10 / 0.06);
 	--animate-fade-up: fade-up 0.7s ease both;
 	--animate-fade-up-delay: fade-up 0.7s ease 0.15s both;
 	--animate-fade-up-delay-2: fade-up 0.7s ease 0.3s both;
+	/* A slow, gentle bob for the app icons in the page heroes */
+	--animate-float: float 4s ease-in-out infinite;
 }
 
 @keyframes fade-up {
@@ -38,6 +46,35 @@
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-8px);
+	}
+}
+
+/*
+ * "Liquid glass": a see-through, frosted surface like Apple's newer UI.
+ * - backdrop-filter blurs and boosts the colour of whatever scrolls behind it
+ * - the inset shadows add a bright top edge and a soft lower rim, so it reads
+ *   as a curved piece of glass rather than a flat tinted box
+ * Set --glass-tint (0–1) on the element for a more or less see-through pane.
+ */
+@utility glass {
+	background-color: rgb(255 255 255 / var(--glass-tint, 0.55));
+	-webkit-backdrop-filter: blur(18px) saturate(180%);
+	backdrop-filter: blur(18px) saturate(180%);
+	border: 1px solid rgb(255 255 255 / 0.65);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.9),
+		inset 0 -1px 1px rgb(255 255 255 / 0.35),
+		0 0 0 1px rgb(10 10 10 / 0.04),
+		0 10px 30px rgb(10 10 10 / 0.08);
 }
 
 @utility container-page {

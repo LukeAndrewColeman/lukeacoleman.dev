@@ -5,6 +5,7 @@ import PillCta from '../../components/PillCta.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import FaqList from '../../components/FaqList.astro';
 import AppStoreBadge from '../../components/AppStoreBadge.astro';
+import AppStructuredData from '../../components/AppStructuredData.astro';
 import { getApp } from '../../data/apps';
 
 import icon from '../../assets/snappea/icon.png';
@@ -23,38 +24,54 @@ const supportHref = `mailto:${supportEmail}?subject=${encodeURIComponent('SnapPe
 const privacyHref = new URL('privacy', `https://example.com${import.meta.env.BASE_URL}`).pathname;
 
 const screenshots = [
-	{ src: snapShot, alt: 'Snap any recipe in seconds: the Scan tab with a “Scan a page” button' },
-	{ src: libraryShot, alt: 'Every favourite in one place: the recipe library with search' },
-	{ src: recipeShot, alt: 'Cook from a tidy recipe: timings, ingredients and method' },
-	{ src: planShot, alt: 'Know what’s for dinner: the weekly meal plan' },
-	{ src: listShot, alt: 'Your list writes itself: a shopping list built from planned meals' },
+	{ src: snapShot, alt: 'The Scan tab with a “Scan a page” button for scanning a cookbook page' },
+	{ src: libraryShot, alt: 'The recipe library with search by title or ingredient' },
+	{ src: recipeShot, alt: 'A scanned recipe with timings, ingredients and method' },
+	{ src: planShot, alt: 'The weekly meal plan with breakfast, lunch and dinner' },
+	{ src: listShot, alt: 'Shopping list built automatically from the planned meals' },
 ];
 
 // One colour for every card, as in the app since 1.1 (green is its only main colour).
 const features = [
 	{
-		title: 'Snap any recipe',
-		body: 'Point your camera at a cookbook page, or pick a photo. SnapPea reads the title, ingredients, method, servings and timings, with quantities and headings checked against the page, ready for you to check and save.',
+		title: 'Scan any recipe',
+		body: 'Point your camera at a cookbook page or magazine recipe, or pick a photo. SnapPea reads the title, ingredients, method, servings and timings, with quantities and headings checked against the page, ready for you to check and save.',
 	},
 	{
-		title: 'Every favourite in one place',
-		body: 'No more flicking through books and screenshots. Search your library by title or ingredient and tweak each recipe until it’s how you make it.',
+		title: 'Every recipe in one place',
+		body: 'No more flicking through books and screenshots. Keep every recipe in one searchable library, find it by title or ingredient, and tweak it until it’s how you make it.',
 	},
 	{
 		title: 'Cook one step at a time',
 		body: 'Tap Start cooking for a full-screen view with one step at a time in large text. Your screen stays awake, so there’s no unlocking your phone with messy hands.',
 	},
 	{
-		title: 'Know what’s for dinner',
-		body: 'Drop saved recipes into breakfast, lunch and dinner for each day of the week. Less deciding at 6pm.',
+		title: 'A simple weekly meal planner',
+		body: 'Know what’s for dinner. Drop saved recipes into breakfast, lunch and dinner for each day of the week. Less deciding at 6pm.',
 	},
 	{
-		title: 'Your list writes itself',
-		body: 'Pick the meals you’re shopping for and their ingredients land on one list, with matching items added up. Edit any item and your wording stays when the list updates.',
+		title: 'A shopping list that writes itself',
+		body: 'Pick the meals you’re shopping for and their ingredients land on one grocery list, with matching items added up. Edit any item and your wording stays when the list updates.',
 	},
 	{
 		title: 'iPhone and iPad',
 		body: 'SnapPea works on iPhone and iPad with iOS or iPadOS 17 or later.',
+	},
+];
+
+// Answers the "how do I scan a recipe?" search in plain steps.
+const steps = [
+	{
+		title: 'Snap the page',
+		body: 'Take a photo of a cookbook or magazine page, or choose one from your photo library.',
+	},
+	{
+		title: 'Check what it read',
+		body: 'SnapPea pulls out the title, ingredients, method, servings and timings. Fix anything you like before saving.',
+	},
+	{
+		title: 'Save, plan and cook',
+		body: 'The recipe goes into your library, ready to add to this week’s meal plan, your shopping list or cooking mode.',
 	},
 ];
 
@@ -76,6 +93,18 @@ const plans = [
 // Support answers. Apple requires a support page, and these cover the
 // questions people are most likely to ask.
 const faqs = [
+	{
+		q: 'What is SnapPea?',
+		a: 'SnapPea is a recipe scanner app for iPhone and iPad. Take a photo of a recipe in a cookbook and it turns the page into a recipe you can edit, search, cook from, add to a meal plan and shop for.',
+	},
+	{
+		q: 'Is SnapPea a free recipe scanner?',
+		a: 'Yes, SnapPea is free to download and includes 3 recipe scans a month and up to 10 saved recipes. <strong>SnapPea Pro</strong> unlocks unlimited scans, an unlimited recipe library and planning for any week ahead.',
+	},
+	{
+		q: 'Can I use SnapPea as a recipe keeper for my cookbooks?',
+		a: 'Yes. Every recipe you scan is saved to your library, where you can search by title or ingredient and edit it to match how you cook. It’s an easy way to digitise favourite recipes from the cookbooks you already own.',
+	},
 	{
 		q: 'How do I restore my SnapPea Pro subscription?',
 		a: 'Open SnapPea, tap <strong>Go Pro</strong> at the bottom of the Scan tab, then tap <strong>Restore</strong> in the top-right corner. Make sure you’re signed in with the same Apple Account you subscribed with.',
@@ -105,34 +134,53 @@ const faqs = [
 		a: 'You can edit anything before saving. Flat, well-lit pages with the whole recipe in frame give the best results. If a page keeps reading badly, email me a photo of it and I’ll take a look.',
 	},
 ];
+
+// Absolute URL for the image shown when the page is shared.
+const iconUrl = new URL(icon.src, Astro.site).href;
 ---
 
 <BaseLayout
-	title="SnapPea: Recipe Scanner — Luke Coleman"
-	description="SnapPea turns cookbook pages into recipes, with a step-by-step cooking mode, a weekly meal plan and a shopping list that writes itself. Support, FAQs and contact."
+	title="Recipe Scanner App: SnapPea – Recipe Keeper & Meal Planner"
+	description="SnapPea is a recipe scanner app for iPhone and iPad. Scan recipes from your cookbooks, keep them in one place, plan your meals and build your shopping list."
+	image={iconUrl}
 >
+	<!-- Safari on iPhone/iPad shows a native "Get" banner for the app at the top of the page -->
+	<meta slot="head" name="apple-itunes-app" content="app-id=6833429259" />
+	<AppStructuredData
+		slot="head"
+		name="SnapPea"
+		alternateName="Recipe Scanner: SnapPea"
+		description="Recipe scanner app that turns cookbook pages into saved recipes, with a recipe keeper, weekly meal planner and shopping list."
+		appStoreUrl={appStoreUrl}
+		icon={icon}
+		operatingSystem="iOS 17.0 or later, iPadOS 17.0 or later"
+		applicationCategory="LifestyleApplication"
+		applicationSubCategory="Food & Drink"
+		faqs={faqs}
+	/>
+
 	<!-- Hero -->
 	<section class="py-8 pb-12 lg:py-12 lg:pb-16">
 		<div class="container-page grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
 			<div class="animate-fade-up motion-reduce:animate-none">
 				<Image
 					src={icon}
-					alt="SnapPea app icon"
+					alt="SnapPea recipe scanner app icon"
 					width={96}
 					height={96}
 					densities={[1, 2]}
-					class="mb-6 size-20 rounded-[22%] shadow-(--shadow-soft) lg:size-24"
+					class="mb-6 size-20 animate-float rounded-[22%] shadow-(--shadow-soft) motion-reduce:animate-none lg:size-24"
 					loading="eager"
 				/>
 				<p class="mb-3.5 text-[0.9rem] font-semibold tracking-[0.06em] text-muted uppercase">
-					iPhone &amp; iPad app
+					Recipe scanner app for iPhone &amp; iPad
 				</p>
 				<h1 class="mb-4 max-w-[16ch] font-display text-[clamp(2.35rem,5vw,3.6rem)] leading-tight font-bold tracking-tight">
-					Turn your cookbooks into a weekly meal plan.
+					Scan recipes from your cookbooks. Plan the week.
 				</h1>
 				<p class="mb-7 max-w-[40ch] text-[1.05rem] text-muted">
-					Snap a page, plan dinner and let your shopping list write itself. Your recipes stay on your
-					device.
+					SnapPea is a recipe scanner and recipe keeper in one. Snap a page, plan dinner and let your
+					shopping list write itself. Your recipes stay on your device.
 				</p>
 				<div class="flex flex-wrap items-center gap-4">
 					<AppStoreBadge href={appStoreUrl} />
@@ -158,9 +206,13 @@ const faqs = [
 	<!-- Features -->
 	<section class="py-4 pb-12" aria-labelledby="features-heading">
 		<div class="container-page">
-			<h2 id="features-heading" class="mb-6 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
+			<h2 id="features-heading" class="mb-3 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
 				From page to plate.
 			</h2>
+			<p class="mb-6 max-w-[60ch] text-muted">
+				Your best recipes are spread across cookbooks, magazines and photos. SnapPea scans them into one
+				recipe library, then helps you plan meals and shop for them.
+			</p>
 			<ul class="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
 				{
 					features.map((feature) => (
@@ -180,6 +232,28 @@ const faqs = [
 			<h2 id="screens-heading" class="sr-only">Screenshots</h2>
 			<ScreenshotGallery screenshots={screenshots} />
 
+		</div>
+	</section>
+
+	<!-- How to scan a recipe -->
+	<section class="py-4 pb-12" aria-labelledby="how-heading">
+		<div class="container-page">
+			<h2 id="how-heading" class="mb-6 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
+				How to scan a recipe.
+			</h2>
+			<ol class="m-0 grid list-none gap-3.5 p-0 md:grid-cols-3 lg:gap-4">
+				{
+					steps.map((step, index) => (
+						<li class="rounded-3xl border border-ink/8 bg-white p-6 lg:p-7">
+							<span class="mb-4 grid size-9 place-items-center rounded-full bg-lemon font-display font-semibold" aria-hidden="true">
+								{index + 1}
+							</span>
+							<h3 class="mb-2 font-display text-[1.15rem] font-semibold tracking-tight">{step.title}</h3>
+							<p class="text-ink/75">{step.body}</p>
+						</li>
+					))
+				}
+			</ol>
 		</div>
 	</section>
 
@@ -245,7 +319,7 @@ const faqs = [
 		<div class="container-page grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
 			<div>
 				<h2 id="support-heading" class="mb-3 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
-					Support.
+					Questions and support.
 				</h2>
 				<p class="mb-6 max-w-[36ch] text-muted">
 					Stuck, found a bug or have an idea? Email me and I’ll get back to you as soon as I can.

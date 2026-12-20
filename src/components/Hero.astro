@@ -54,14 +54,17 @@ const codeLines: [string, string][][] = [
 			<a href={appsHref} class="group mt-10 inline-flex items-center gap-3.5">
 				<span class="flex -space-x-3">
 					{
-						apps.map((app) => (
+						// A negative delay starts each icon part-way through the float, so they
+						// ripple in a wave instead of bobbing in sync.
+						apps.map((app, index) => (
 							<Image
 								src={app.icon}
 								alt=""
 								width={44}
 								height={44}
 								densities={[1, 2]}
-								class="size-11 rounded-[22%] ring-3 ring-white transition group-hover:-translate-y-0.5"
+								class="size-11 animate-float rounded-[22%] ring-3 ring-white transition group-hover:-translate-y-0.5 motion-reduce:animate-none"
+								style={`animation-delay: -${index * 0.6}s`}
 							/>
 						))
 					}

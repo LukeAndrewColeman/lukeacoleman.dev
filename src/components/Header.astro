@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import PillCta from './PillCta.astro';
 import { apps as allApps } from '../data/apps';
 
 const base = import.meta.env.BASE_URL;
@@ -22,8 +23,30 @@ const isApps = apps.some((app) => app.isCurrent);
 const isPrivacy = relativePath.startsWith('/privacy');
 ---
 
-<header class="sticky top-0 z-50 border-b border-ink/4 bg-white/85 backdrop-blur-md">
-	<div class="container-page flex min-h-18 items-center justify-between gap-4">
+<!--
+	A floating glass bar: it sits just below the top of the window and the page scrolls behind it.
+	The script below adds data-hidden while scrolling down, which slides it up out of view.
+	The extra 2.5rem moves the bar's shadow off-screen too.
+	data-at-top is set while the page is scrolled right to the top: the glass fades
+	out so the bar sits on the plain white page. It starts set, so there's no flash.
+-->
+<header
+	class="group/header sticky top-0 z-50 pt-3 transition-transform duration-300 ease-out data-hidden:-translate-y-[calc(100%+2.5rem)] motion-reduce:transition-none"
+	data-site-header
+	data-at-top
+>
+	<div class="container-page relative isolate flex min-h-16 items-center justify-between gap-4 rounded-full py-1.5 pr-2 pl-6">
+		<!--
+			The glass is its own layer behind the content, not a wrapper around it.
+			An element with backdrop-filter only lets its children blur what's inside
+			it, so wrapping the bar in glass would leave the Apps dropdown unable to
+			frost the page behind it.
+		-->
+		<div
+			class="glass pointer-events-none absolute inset-0 -z-10 rounded-full transition-opacity duration-300 group-data-at-top/header:opacity-0 motion-reduce:transition-none"
+			aria-hidden="true"
+		></div>
+
 		<a href={homeHref} class="font-display text-[1.05rem] font-bold tracking-tight" aria-label="Luke Coleman home">
 			Luke A Coleman
 		</a>
@@ -46,14 +69,14 @@ const isPrivacy = relativePath.startsWith('/privacy');
 					</svg>
 				</summary>
 
-				<ul class="absolute top-full left-1/2 m-0 mt-4 grid w-72 -translate-x-1/2 list-none gap-1 rounded-3xl border border-ink/6 bg-white p-2 shadow-(--shadow-soft)">
+				<ul class="glass absolute top-full left-1/2 m-0 mt-5 grid w-72 -translate-x-1/2 list-none gap-1 rounded-3xl p-2 [--glass-tint:0.8]">
 					{
 						apps.map((app) => (
 							<li>
 								<a
 									href={app.href}
 									aria-current={app.isCurrent ? 'page' : undefined}
-									class:list={['flex items-center gap-3 rounded-2xl p-2.5 hover:bg-mint', { 'bg-mint': app.isCurrent }]}
+									class:list={['flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/70', { 'bg-white/70': app.isCurrent }]}
 								>
 									<Image src={app.icon} alt="" width={40} height={40} densities={[1, 2]} class="size-10 rounded-[22%]" />
 									<span>
@@ -80,12 +103,13 @@ const isPrivacy = relativePath.startsWith('/privacy');
 		</nav>
 
 		<div class="flex items-center gap-2">
+			<!-- Desktop only: on phones the contact button lives at the bottom of the drawer instead -->
 			<a
 				href={contactHref}
-				class="inline-flex items-center gap-2.5 rounded-full border border-transparent bg-lemon py-1 pr-1 pl-3.5 font-display text-sm font-semibold"
+				class="hidden items-center gap-2.5 rounded-full border border-transparent bg-lemon py-1 pr-1 pl-3.5 font-display text-sm font-semibold md:inline-flex"
 				aria-label="Get in touch"
 			>
-				<span class="hidden md:inline">Contact</span>
+				<span>Contact</span>
 				<span class="grid size-8.5 place-items-center rounded-full bg-ink text-white" aria-hidden="true">
 					<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
 						<path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -111,9 +135,10 @@ const isPrivacy = relativePath.startsWith('/privacy');
 </header>
 
 <!--
-	Mobile drawer. It sits outside <header> on purpose: the header's backdrop-blur
-	makes it the containing block for position:fixed children, which would trap
-	the drawer inside the header bar instead of covering the viewport.
+	Mobile drawer. It sits outside <header> on purpose: anything with a
+	backdrop-filter (like the glass bar) becomes the containing block for
+	position:fixed children, which would trap the drawer inside the header bar
+	instead of covering the viewport.
 	The wrapper's data-open attribute drives every open/closed style below.
 -->
 <div id="mobile-nav" class="group md:hidden" data-mobile-nav inert>
@@ -162,8 +187,12 @@ const isPrivacy = relativePath.startsWith('/privacy');
 				</ul>
 			</li>
 			<li><a href={privacyHref} aria-current={isPrivacy ? 'page' : undefined} class="block rounded-2xl px-3 py-2.5 hover:bg-mint aria-[current=page]:bg-mint">Privacy</a></li>
-			<li><a href={contactHref} class="block rounded-2xl px-3 py-2.5 hover:bg-mint">Contact</a></li>
 		</ul>
+
+		<!-- mt-auto pins the button to the bottom of the drawer, within easy reach of a thumb -->
+		<div class="mt-auto border-t border-ink/4 p-4">
+			<PillCta href={contactHref} class="w-full">Get in touch</PillCta>
+		</div>
 	</nav>
 </div>
 
@@ -192,6 +221,54 @@ const isPrivacy = relativePath.startsWith('/privacy');
 		menu.addEventListener('focusout', (event) => {
 			if (!menu.contains(event.relatedTarget as Node | null)) close();
 		});
+	}
+
+	// Hide the header while scrolling down, bring it back as soon as you scroll up.
+	const header = document.querySelector<HTMLElement>('[data-site-header]');
+
+	if (header) {
+		const alwaysShowAbove = 80; // px from the top where the header never hides
+		const minScroll = 8; // ignore tiny movements, e.g. trackpad jitter
+		let lastY = window.scrollY;
+		let ticking = false;
+
+		const setHidden = (hidden: boolean) => {
+			header.toggleAttribute('data-hidden', hidden);
+			if (hidden) menu?.removeAttribute('open'); // don't leave the Apps menu floating on its own
+		};
+
+		// Plain white at the very top of the page, glass once anything scrolls behind it.
+		const updateAtTop = () => header.toggleAttribute('data-at-top', window.scrollY < 10);
+		updateAtTop(); // the page may load part-way down, e.g. after a refresh
+
+		const update = () => {
+			ticking = false;
+			updateAtTop();
+			const y = window.scrollY;
+			const delta = y - lastY;
+			if (Math.abs(delta) < minScroll) return;
+
+			// Keep it visible near the top and while the Apps menu is open.
+			if (y < alwaysShowAbove || menu?.open) setHidden(false);
+			else setHidden(delta > 0);
+
+			lastY = y;
+		};
+
+		// Scroll events fire many times a frame; requestAnimationFrame runs the check at most once per frame.
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(update);
+				}
+			},
+			{ passive: true },
+		);
+
+		// Keyboard users tabbing to the nav should always be able to see it.
+		header.addEventListener('focusin', () => setHidden(false));
 	}
 
 	// Mobile drawer: slides in from the right over the page.

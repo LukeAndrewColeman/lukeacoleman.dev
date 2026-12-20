@@ -1,0 +1,66 @@
+---
+import type { ImageMetadata } from 'astro';
+
+/**
+ * Structured data (JSON-LD) for an app page. It tells search engines and AI
+ * search tools what the page is about: an app, where to get it, what it costs
+ * and the answers in its FAQ. Nothing here is shown on the page.
+ *
+ * Use it inside BaseLayout with slot="head" so it lands in the <head>.
+ */
+interface Props {
+	name: string;
+	/** The App Store name, if it differs (e.g. "Learn SQL: SQL Lab"). */
+	alternateName?: string;
+	description: string;
+	appStoreUrl?: string;
+	icon: ImageMetadata;
+	operatingSystem: string;
+	/** A schema.org category such as "EducationalApplication". */
+	applicationCategory: string;
+	applicationSubCategory?: string;
+	/** The same FAQ list the page shows. Answers may contain simple HTML. */
+	faqs: { q: string; a: string }[];
+}
+
+const { name, alternateName, description, appStoreUrl, icon, operatingSystem, applicationCategory, applicationSubCategory, faqs } =
+	Astro.props;
+
+// Strips the <strong>/<em> tags from FAQ answers.
+const plainText = (html: string) => html.replace(/<[^>]+>/g, '');
+
+const structuredData = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'MobileApplication',
+		name,
+		alternateName,
+		description,
+		url: new URL(Astro.url.pathname, Astro.site).href,
+		downloadUrl: appStoreUrl,
+		installUrl: appStoreUrl,
+		image: new URL(icon.src, Astro.site).href,
+		operatingSystem,
+		applicationCategory,
+		applicationSubCategory,
+		author: { '@type': 'Person', name: 'Luke Coleman', url: Astro.site?.href },
+		// Free to download; in-app purchases are described in the FAQ.
+		offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'FAQPage',
+		mainEntity: faqs.map((faq) => ({
+			'@type': 'Question',
+			name: faq.q,
+			acceptedAnswer: { '@type': 'Answer', text: plainText(faq.a) },
+		})),
+	},
+];
+
+// JSON.stringify drops undefined fields, so optional props simply disappear.
+// Escaping "<" means the JSON can never close the <script> tag early.
+const json = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

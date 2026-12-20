@@ -1,0 +1,14 @@
+# Luke Coleman
+
+> Luke Coleman is a web and app developer who designs and builds fast websites and apps for iPhone, iPad and Mac. This site is home to his apps, their support pages and his contact details.
+
+## Apps
+
+- [SnapPea: Recipe Scanner](https://lukeacoleman.dev/snappea/): A recipe scanner app for iPhone and iPad (iOS/iPadOS 17 or later). Take a photo of a cookbook page and SnapPea reads the title, ingredients, method, servings and timings into a recipe you can edit. Recipes are kept in a searchable library (a recipe keeper), can be added to a weekly meal planner, and their ingredients build a shopping list automatically. Includes a step-by-step cooking mode. Pages are read on the device with Apple Intelligence; photos are never uploaded. No account, ads or tracking. Free plan: 3 scans a month and up to 10 saved recipes. SnapPea Pro: £2.99 a month or £24.99 a year for unlimited scans and recipes. [App Store](https://apps.apple.com/gb/app/recipe-scanner-snappea/id6833429259)
+- [SQL Lab: Learn SQL](https://lukeacoleman.dev/sql-lab/): An iPhone app for learning SQL with bite-sized query puzzles, from SELECT and JOIN to CREATE, ALTER and DROP. Build real queries from tokens, practise against the clock for three stars, then type queries from memory. Teaches standard SQL that carries over to MySQL, PostgreSQL and SQLite, and works offline. Free to start; SQL Lab Pro is a one-off £1.99 purchase with no subscription. [App Store](https://apps.apple.com/gb/app/learn-sql-sql-lab/id6804661210)
+- [Blurloom](https://lukeacoleman.dev/blurloom/): A Mac app, coming soon, that turns any photo or a few colours into a calm desktop wallpaper and copies gradients as CSS or Tailwind. Free, with a one-off £2.99 Pro upgrade.
+
+## More
+
+- [Privacy policy](https://lukeacoleman.dev/privacy/): Privacy policy covering all of the apps above.
+- [Home and contact](https://lukeacoleman.dev/): Web and app development work and how to get in touch.

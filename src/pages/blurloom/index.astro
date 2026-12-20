@@ -19,26 +19,24 @@ const privacyHref = new URL('privacy', `https://example.com${import.meta.env.BAS
 // whole point of the app: what you see is exactly what you copy.
 const gradient = 'linear-gradient(135deg, #FF8A65, #E8588A, #7B6CF6)';
 
+// One colour for every card, like the SnapPea page: the hero gradient
+// already shows off the full palette, so the cards stay calm.
 const features = [
 	{
 		title: 'Blur any photo',
 		body: 'Drag in a photo, slide the blur until it’s calm, and set it as your wallpaper. Your busy holiday snap becomes a soft wash of colour.',
-		bg: 'bg-loom-butter',
 	},
 	{
 		title: 'Make a gradient',
 		body: 'Pick a few colours and an angle with a live preview. No canvas, no layers, no exporting at the right size.',
-		bg: 'bg-loom-peach',
 	},
 	{
 		title: 'Sharp on every screen',
 		body: 'Each wallpaper is rendered at the exact resolution of every connected display, from a MacBook to a 5K monitor.',
-		bg: 'bg-loom-pink',
 	},
 	{
 		title: 'Copy it as code',
 		body: 'Like the gradient? Copy it as CSS or Tailwind and use the same colours in your next build.',
-		bg: 'bg-loom-violet text-white',
 	},
 ];
 
@@ -100,12 +98,12 @@ const faqs = [
 					width={96}
 					height={96}
 					densities={[1, 2]}
-					class="mb-6 size-20 rounded-[22%] shadow-(--shadow-soft) lg:size-24"
+					class="mb-6 size-20 animate-float rounded-[22%] shadow-(--shadow-soft) motion-reduce:animate-none lg:size-24"
 					loading="eager"
 				/>
 				<p class="mb-3.5 flex flex-wrap items-center gap-3 text-[0.9rem] font-semibold tracking-[0.06em] text-muted uppercase">
 					Mac app
-					<span class="rounded-full bg-lemon px-3 py-1 text-[0.75rem] text-ink">Coming soon</span>
+					<span class="rounded-full bg-loom-butter px-3 py-1 text-[0.75rem] text-ink">Coming soon</span>
 				</p>
 				<h1 class="mb-4 max-w-[16ch] font-display text-[clamp(2.35rem,5vw,3.6rem)] leading-tight font-bold tracking-tight">
 					A calm desktop in about ten seconds.
@@ -136,15 +134,19 @@ const faqs = [
 	<!-- Features -->
 	<section class="py-4 pb-12" aria-labelledby="features-heading">
 		<div class="container-page">
-			<h2 id="features-heading" class="mb-6 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
+			<h2 id="features-heading" class="mb-3 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
 				Busy photo in, calm desktop out.
 			</h2>
+			<p class="mb-6 max-w-[60ch] text-muted">
+				Blurloom does one job well: it makes wallpapers that are easy on the eyes, from a photo you love or a
+				few colours you pick.
+			</p>
 			<ul class="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:gap-4">
 				{
 					features.map((feature) => (
-						<li class:list={['rounded-3xl p-6 lg:p-7', feature.bg]}>
+						<li class="rounded-3xl bg-loom-lilac p-6 lg:p-7">
 							<h3 class="mb-2 font-display text-[1.15rem] font-semibold tracking-tight">{feature.title}</h3>
-							<p class="opacity-80">{feature.body}</p>
+							<p class="text-ink/75">{feature.body}</p>
 						</li>
 					))
 				}
@@ -155,7 +157,7 @@ const faqs = [
 	<!-- Privacy -->
 	<section class="py-4 pb-12" aria-labelledby="privacy-heading">
 		<div class="container-page">
-			<div class="grid gap-6 rounded-4xl bg-loom-paper px-6 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:p-11">
+			<div class="grid gap-6 rounded-4xl bg-loom-blush px-6 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:p-11">
 				<h2 id="privacy-heading" class="max-w-[14ch] font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
 					Your photos stay on your Mac.
 				</h2>

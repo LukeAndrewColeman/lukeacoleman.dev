@@ -5,6 +5,7 @@ import PillCta from '../../components/PillCta.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import FaqList from '../../components/FaqList.astro';
 import AppStoreBadge from '../../components/AppStoreBadge.astro';
+import AppStructuredData from '../../components/AppStructuredData.astro';
 import { getApp } from '../../data/apps';
 
 import icon from '../../assets/sql-lab/icon.png';
@@ -14,10 +15,7 @@ import startShot from '../../assets/sql-lab/01.png';
 import buildShot from '../../assets/sql-lab/02.png';
 import conceptShot from '../../assets/sql-lab/03.png';
 import memoryShot from '../../assets/sql-lab/04.png';
-import practiceShot from '../../assets/sql-lab/05.png';
 import starsShot from '../../assets/sql-lab/06.png';
-import streakShot from '../../assets/sql-lab/07.png';
-import masterShot from '../../assets/sql-lab/08.png';
 
 const { appStoreUrl } = getApp('sql-lab');
 
@@ -27,17 +25,14 @@ const privacyHref = new URL('privacy', `https://example.com${import.meta.env.BAS
 
 const screenshots = [
 	{ src: startShot, alt: 'Start learning SQL today: the INSERT track on the home screen' },
-	{ src: buildShot, alt: 'Build your first query: tapping tokens to write an ALTER TABLE statement' },
 	{ src: conceptShot, alt: 'Learn one SQL concept at a time: a CREATE TABLE lesson' },
 	{ src: memoryShot, alt: 'Type SQL from memory: a DROP lab exam' },
-	{ src: practiceShot, alt: 'Practice until it clicks: progress, streaks and stars' },
 	{ src: starsShot, alt: 'Earn stars as you improve: a completed lesson with three stars' },
-	{ src: streakShot, alt: 'Keep your streak going: the lesson list for a track' },
-	{ src: masterShot, alt: 'Master SQL from SELECT to DROP: a completed track' },
 ];
 
 const tracks = ['SELECT', 'WHERE', 'ORDER BY', 'LIMIT', 'JOIN', 'GROUP BY', 'HAVING', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'ALTER', 'DROP'];
 
+// One colour for every card, like the SnapPea page.
 const modes = [
 	{ title: 'Study', body: 'Unlimited lives and no clock. Learn each clause at your own pace.' },
 	{ title: 'Practice', body: '45 seconds and 3 lives. Skip the decoys, lock in clause order and chase three stars.' },
@@ -63,6 +58,18 @@ const plans = [
 // Support answers. This page is also the app's App Store "Support URL".
 const faqs = [
 	{
+		q: 'What is SQL Lab?',
+		a: 'SQL Lab is an iPhone app for learning SQL with bite-sized query puzzles. You build real queries by tapping tokens, practise against the clock for three stars, then type them from memory.',
+	},
+	{
+		q: 'Is SQL Lab good for complete beginners?',
+		a: 'Yes. You start with SELECT in <strong>Study</strong> mode, with unlimited lives and no clock. Building queries from tokens means you can learn how SQL fits together before you have to type it yourself.',
+	},
+	{
+		q: 'Is SQL Lab free?',
+		a: 'Yes, it’s free to download, with the first 8 SELECT lessons and 3 practice runs a day. <strong>SQL Lab Pro</strong> is a one-off £1.99 purchase that unlocks every track, unlimited practice and typing from memory. There’s no subscription.',
+	},
+	{
 		q: 'How do I restore SQL Lab Pro?',
 		a: 'Open the <strong>Settings</strong> tab, tap <strong>Upgrade to Pro</strong>, then tap <strong>Restore purchases</strong>. Make sure you’re signed in with the same Apple Account you bought it with. Pro is a one-off purchase, so restoring never charges you again.',
 	},
@@ -87,12 +94,29 @@ const faqs = [
 		a: 'Email me with the track and lesson name (it’s at the top of the screen) and what you expected. I’ll check it and fix it in the next update.',
 	},
 ];
+
+// Absolute URL for the image shown when the page is shared.
+const iconUrl = new URL(icon.src, Astro.site).href;
 ---
 
 <BaseLayout
-	title="Learn SQL: SQL Lab — Luke Coleman"
-	description="SQL Lab turns SQL into bite-sized query puzzles. Build real queries, earn stars and type them from memory. Support, FAQs and contact."
+	title="Learn SQL: SQL Lab – SQL Practice App for iPhone"
+	description="Learn SQL on your iPhone with bite-sized query puzzles. Practise SELECT, JOIN, GROUP BY and more, from your first query to writing them from memory. Start free."
+	image={iconUrl}
 >
+	<!-- Safari on iPhone/iPad shows a native "Get" banner for the app at the top of the page -->
+	<meta slot="head" name="apple-itunes-app" content="app-id=6804661210" />
+	<AppStructuredData
+		slot="head"
+		name="SQL Lab"
+		alternateName="Learn SQL: SQL Lab"
+		description="iPhone app for learning SQL with bite-sized query puzzles: build real queries from tokens, practise for three stars and type them from memory."
+		appStoreUrl={appStoreUrl}
+		icon={icon}
+		operatingSystem="iOS"
+		applicationCategory="EducationalApplication"
+		faqs={faqs}
+	/>
 	<!-- Hero -->
 	<section class="py-8 pb-12 lg:py-12 lg:pb-16">
 		<div class="container-page grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
@@ -103,10 +127,10 @@ const faqs = [
 					width={96}
 					height={96}
 					densities={[1, 2]}
-					class="mb-6 size-20 rounded-[22%] shadow-(--shadow-soft) lg:size-24"
+					class="mb-6 size-20 animate-float rounded-[22%] shadow-(--shadow-soft) motion-reduce:animate-none lg:size-24"
 					loading="eager"
 				/>
-				<p class="mb-3.5 text-[0.9rem] font-semibold tracking-[0.06em] text-muted uppercase">iPhone app</p>
+				<p class="mb-3.5 text-[0.9rem] font-semibold tracking-[0.06em] text-muted uppercase">Learn SQL app for iPhone</p>
 				<h1 class="mb-4 max-w-[16ch] font-display text-[clamp(2.35rem,5vw,3.6rem)] leading-tight font-bold tracking-tight">
 					Learn SQL one query puzzle at a time.
 				</h1>
@@ -135,41 +159,21 @@ const faqs = [
 		</div>
 	</section>
 
-	<!-- What you'll learn -->
-	<section class="py-4 pb-12" aria-labelledby="learn-heading">
-		<div class="container-page">
-			<div class="grid gap-6 rounded-4xl bg-lab-purple px-6 py-8 text-white lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:p-11">
-				<div>
-					<h2 id="learn-heading" class="mb-3 max-w-[14ch] font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
-						From SELECT to DROP.
-					</h2>
-					<p class="max-w-[36ch] text-white/75">
-						7 tracks of bite-sized lessons, in standard SQL that carries over to MySQL, PostgreSQL and SQLite.
-					</p>
-				</div>
-				<ul class="m-0 flex list-none flex-wrap content-start gap-2 p-0" aria-label="Topics covered">
-					{
-						tracks.map((keyword) => (
-							<li class="rounded-full bg-lab-yellow px-3.5 py-1.5 font-mono text-[0.9rem] font-semibold text-ink">{keyword}</li>
-						))
-					}
-				</ul>
-			</div>
-		</div>
-	</section>
-
 	<!-- Modes -->
 	<section class="py-4 pb-12" aria-labelledby="modes-heading">
 		<div class="container-page">
-			<h2 id="modes-heading" class="mb-6 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
+			<h2 id="modes-heading" class="mb-3 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
 				How it works.
 			</h2>
+			<p class="mb-6 max-w-[60ch] text-muted">
+				Four ways to practise SQL, from your first SELECT to writing whole queries on your own.
+			</p>
 			<ul class="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
 				{
 					modes.map((mode) => (
-						<li class="rounded-3xl border border-ink/8 bg-white p-6">
-							<h3 class="mb-2 font-display text-[1.1rem] font-semibold tracking-tight">{mode.title}</h3>
-							<p class="text-muted">{mode.body}</p>
+						<li class="rounded-3xl bg-lab-lilac p-6 lg:p-7">
+							<h3 class="mb-2 font-display text-[1.15rem] font-semibold tracking-tight">{mode.title}</h3>
+							<p class="text-ink/75">{mode.body}</p>
 						</li>
 					))
 				}
@@ -182,6 +186,29 @@ const faqs = [
 		<div class="container-page">
 			<h2 id="screens-heading" class="sr-only">Screenshots</h2>
 			<ScreenshotGallery screenshots={screenshots} desktopColumns={4} />
+		</div>
+	</section>
+
+	<!-- What you'll learn -->
+	<section class="py-4 pb-12" aria-labelledby="learn-heading">
+		<div class="container-page">
+			<div class="grid gap-6 rounded-4xl bg-lab-cream px-6 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:p-11">
+				<div>
+					<h2 id="learn-heading" class="mb-3 max-w-[14ch] font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
+						From SELECT to DROP.
+					</h2>
+					<p class="max-w-[36ch] text-ink/75">
+						7 tracks of bite-sized lessons, in standard SQL that carries over to MySQL, PostgreSQL and SQLite.
+					</p>
+				</div>
+				<ul class="m-0 flex list-none flex-wrap content-start gap-2 p-0" aria-label="Topics covered">
+					{
+						tracks.map((keyword) => (
+							<li class="rounded-full bg-white px-3.5 py-1.5 font-mono text-[0.9rem] font-semibold text-lab-purple">{keyword}</li>
+						))
+					}
+				</ul>
+			</div>
 		</div>
 	</section>
 
@@ -226,7 +253,7 @@ const faqs = [
 		<div class="container-page grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
 			<div>
 				<h2 id="support-heading" class="mb-3 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
-					Support.
+					Questions and support.
 				</h2>
 				<p class="mb-6 max-w-[36ch] text-muted">
 					Stuck, found a bug or have an idea? Email me and I’ll get back to you as soon as I can.

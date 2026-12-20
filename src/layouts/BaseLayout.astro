@@ -6,11 +6,14 @@ import Footer from '../components/Footer.astro';
 interface Props {
 	title?: string;
 	description?: string;
+	/** Absolute URL of the image shown when the page is shared. */
+	image?: string;
 }
 
 const {
 	title = 'Luke Coleman — Web & App Developer',
 	description = 'Web developer and app developer building clear, fast products.',
+	image,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -18,7 +21,7 @@ const faviconHref = `${import.meta.env.BASE_URL}favicon.svg`;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en-GB" class="scroll-smooth">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href={faviconHref} />
@@ -27,7 +30,19 @@ const faviconHref = `${import.meta.env.BASE_URL}favicon.svg`;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
+		<link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
 		<title>{title}</title>
+		<!-- Open Graph / social cards: how the page looks when shared in Messages, Slack, X etc. -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Luke Coleman" />
+		<meta property="og:locale" content="en_GB" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{image && <meta property="og:image" content={image} />}
+		<meta name="twitter:card" content="summary" />
+		<!-- Pages can add extra head tags (e.g. structured data) with slot="head" -->
+		<slot name="head" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
