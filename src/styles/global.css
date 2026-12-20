@@ -8,11 +8,8 @@
 	--color-muted: #6b7280;
 
 	/* SnapPea app palette (matches SnapPea/Theme/Theme.swift) */
-	--color-pea-green: #347a55;
-	--color-pea-lilac: #c4b1f5;
-	--color-pea-apricot: #f6b65a;
-	--color-pea-periwinkle: #9daaf6;
-	--color-pea-mint: #a6ddb4;
+	--color-pea-green: #2f7a4a; /* Theme.accent: green text and links */
+	--color-pea-sprout: #ddf1e2; /* Theme.sprout: the pale green for main cards */
 
 	/* SQL Lab app palette (matches sql-lab/src/theme) */
 	--color-lab-purple: #5c2d91;

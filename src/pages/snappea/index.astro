@@ -30,26 +30,31 @@ const screenshots = [
 	{ src: listShot, alt: 'Your list writes itself: a shopping list built from planned meals' },
 ];
 
+// One colour for every card, as in the app since 1.1 (green is its only main colour).
 const features = [
 	{
 		title: 'Snap any recipe',
-		body: 'Point your camera at a cookbook page, or pick a photo. SnapPea reads the title, ingredients, method, servings and timings, ready for you to check and save.',
-		bg: 'bg-pea-mint',
+		body: 'Point your camera at a cookbook page, or pick a photo. SnapPea reads the title, ingredients, method, servings and timings, with quantities and headings checked against the page, ready for you to check and save.',
 	},
 	{
 		title: 'Every favourite in one place',
 		body: 'No more flicking through books and screenshots. Search your library by title or ingredient and tweak each recipe until it’s how you make it.',
-		bg: 'bg-pea-lilac',
+	},
+	{
+		title: 'Cook one step at a time',
+		body: 'Tap Start cooking for a full-screen view with one step at a time in large text. Your screen stays awake, so there’s no unlocking your phone with messy hands.',
 	},
 	{
 		title: 'Know what’s for dinner',
 		body: 'Drop saved recipes into breakfast, lunch and dinner for each day of the week. Less deciding at 6pm.',
-		bg: 'bg-pea-apricot',
 	},
 	{
 		title: 'Your list writes itself',
-		body: 'Pick the meals you’re shopping for and their ingredients land on one list, with matching items added up. Tick things off as you go.',
-		bg: 'bg-pea-periwinkle',
+		body: 'Pick the meals you’re shopping for and their ingredients land on one list, with matching items added up. Edit any item and your wording stays when the list updates.',
+	},
+	{
+		title: 'iPhone and iPad',
+		body: 'SnapPea works on iPhone and iPad with iOS or iPadOS 17 or later.',
 	},
 ];
 
@@ -73,11 +78,11 @@ const plans = [
 const faqs = [
 	{
 		q: 'How do I restore my SnapPea Pro subscription?',
-		a: 'Open SnapPea, tap <strong>Go Pro</strong> on the Scan tab, then tap <strong>Restore purchases</strong> at the bottom of the screen. Make sure you’re signed in with the same Apple Account you subscribed with.',
+		a: 'Open SnapPea, tap <strong>Go Pro</strong> at the bottom of the Scan tab, then tap <strong>Restore</strong> in the top-right corner. Make sure you’re signed in with the same Apple Account you subscribed with.',
 	},
 	{
 		q: 'How do I cancel or change my subscription?',
-		a: 'Pro subscribers can tap <strong>Manage</strong> on the Scan tab. You can also go to <strong>Settings → your name → Subscriptions</strong> on your iPhone or iPad. Cancel at least 24 hours before the end of the current period to avoid being charged again.',
+		a: 'Pro subscribers can tap <strong>Subscription</strong> at the bottom of the Scan tab. You can also go to <strong>Settings → your name → Subscriptions</strong> on your iPhone or iPad. Cancel at least 24 hours before the end of the current period to avoid being charged again.',
 	},
 	{
 		q: 'How do I keep my recipes safe?',
@@ -85,7 +90,11 @@ const faqs = [
 	},
 	{
 		q: 'Are my photos uploaded anywhere?',
-		a: 'No. Pages are read on your device with Apple Intelligence. On devices without it, SnapPea asks first, and only if you allow it is the <em>text</em> read from the page (never the photo) sent to Google Gemini. You can change this any time in <strong>Privacy</strong> on the Scan tab.',
+		a: 'No. Pages are read on your device with Apple Intelligence. On devices without it, SnapPea asks first, and only if you allow it is the <em>text</em> read from the page (never the photo) sent to Google Gemini. You can change this any time under <strong>Privacy</strong> at the bottom of the Scan tab.',
+	},
+	{
+		q: 'Which devices does SnapPea work on?',
+		a: 'iPhone and iPad with iOS or iPadOS 17 or later. Reading pages with Apple Intelligence needs a device that supports it. Other devices can use Google Gemini (if you allow it) or SnapPea’s own on-device reader.',
 	},
 	{
 		q: 'Do I need an account?',
@@ -100,7 +109,7 @@ const faqs = [
 
 <BaseLayout
 	title="SnapPea: Recipe Scanner — Luke Coleman"
-	description="SnapPea turns cookbook pages into recipes, then plans your week and writes your shopping list. Support, FAQs and contact."
+	description="SnapPea turns cookbook pages into recipes, with a step-by-step cooking mode, a weekly meal plan and a shopping list that writes itself. Support, FAQs and contact."
 >
 	<!-- Hero -->
 	<section class="py-8 pb-12 lg:py-12 lg:pb-16">
@@ -152,10 +161,10 @@ const faqs = [
 			<h2 id="features-heading" class="mb-6 font-display text-[clamp(1.85rem,3.5vw,2.6rem)] leading-tight font-bold tracking-tight">
 				From page to plate.
 			</h2>
-			<ul class="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:gap-4">
+			<ul class="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
 				{
 					features.map((feature) => (
-						<li class:list={['rounded-3xl p-6 lg:p-7', feature.bg]}>
+						<li class="rounded-3xl bg-pea-sprout p-6 lg:p-7">
 							<h3 class="mb-2 font-display text-[1.15rem] font-semibold tracking-tight">{feature.title}</h3>
 							<p class="text-ink/75">{feature.body}</p>
 						</li>
